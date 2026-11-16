@@ -1,0 +1,9 @@
+Guilde de veilleurs 
+
+Pour sécuriser la borne Wi-Fi OpenWrt, j'ai d'abord démarré la machine virtuelle (./scripts/borne.sh demarrer) et établi une connexion à distance en ligne de commande via SSH (ssh -p 2222 root@127.0.0.1). J'ai commencé par définir un mot de passe administrateur avec passwd afin de verrouiller l'accès au routeur.
+
+Ensuite, à l'aide de l'outil de configuration uci, j'ai activé la carte sans fil (uci set wireless.radio0.disabled='0'), personnalisé le nom du réseau principal (uci set wireless.default_radio0.ssid='MonReseauBastion'), puis sécurisé les connexions avec le protocole WPA3-SAE (uci set wireless.default_radio0.encryption='sae') et une clé robuste avant de recharger le service (uci commit wireless && wifi reload).   
+
+Pour protéger le réseau local, j'ai configuré un second réseau Wi-Fi invité (InviteBastion) sur une interface dédiée (uci set network.guest.ipaddr='192.168.3.1'), totalement isolé des autres appareils (uci set wireless.guest_radio0.isolate='1') par des règles de pare-feu (uci add firewall zone, uci add firewall forwarding) ne lui autorisant que l'accès à Internet.   
+
+Enfin, j'ai renforcé l'administration de la borne en forçant la redirection HTTPS sur l'interface web (uci set uhttpd.main.redirect_https='1'), et en générant une clé cryptographique (ssh-keygen -t ed25519) copiée dans /etc/dropbear/authorized_keys afin de désactiver complètement l'authentification SSH par mot de passe (uci set dropbear.@dropbear[0].PasswordAuth='off'). Après avoir sauvegardé l'ensemble de ces réglages via le script principal (./kit.sh), l'audit final (./scripts/bilan-borne.sh) a validé l'intégralité des points de sécurité avec un score de 100/100. 
